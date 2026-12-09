@@ -66,6 +66,24 @@ def load_train_config(path: Path = TRAIN_CONFIG) -> dict:
         return yaml.safe_load(f)
 
 
+EXPERIMENTS_DIR = REPO_ROOT / "configs" / "experiments"
+
+
+def load_experiment(name: str, folder: Path = EXPERIMENTS_DIR) -> list[RunSpec]:
+    """Read configs/experiments/<name>.yaml and return its runs (checked for typos)."""
+    with open(Path(folder) / f"{name}.yaml", encoding="utf-8") as f:
+        runs = yaml.safe_load(f)["runs"]
+    known_models = load_train_config()["models"]
+    specs = []
+    for run in runs:
+        if run["model"] not in known_models:
+            raise ValueError(f"Unknown model {run['model']!r} in experiment {name!r}")
+        specs.append(RunSpec(run["model"], run["setup"], int(run["seed"])))
+    if len(set(specs)) != len(specs):
+        raise ValueError(f"Experiment {name!r} lists the same run twice")
+    return specs
+
+
 def set_seed(seed: int) -> None:
     """Seed Python, NumPy and PyTorch (GPU results are seeded but not bit-identical)."""
     random.seed(seed)

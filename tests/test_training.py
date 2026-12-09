@@ -174,3 +174,15 @@ def test_copy_cache_locally_never_copies_test(fake_cache: Path, tmp_path: Path) 
         assert not any(n.startswith("test") for n in names)
     ds = data.CachedDataset(local, "stack_raw__he", "val")
     assert len(ds) == 6
+
+
+def test_phase5_experiment_file() -> None:
+    specs = train.load_experiment("phase5_baselines")
+    assert [s.model for s in specs] == ["efficientnet_b0", "resnet50", "densenet121", "swin_tiny"]
+    assert {s.setup for s in specs} == {"raw"} and {s.seed for s in specs} == {0}
+
+
+def test_experiment_typos_are_caught(tmp_path: Path) -> None:
+    (tmp_path / "bad.yaml").write_text("runs:\n  - {model: resnet5, setup: raw, seed: 0}\n")
+    with pytest.raises(ValueError):
+        train.load_experiment("bad", tmp_path)

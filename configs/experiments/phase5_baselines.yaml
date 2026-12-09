@@ -1,0 +1,8 @@
+# Phase 5 — baselines: every model on raw images, seed 0. Validation metrics only.
+# Order: fastest model first, so a problem shows up early.
+description: All 4 models on raw (unfiltered) images, seed 0.
+runs:
+  - {model: efficientnet_b0, setup: raw, seed: 0}
+  - {model: resnet50, setup: raw, seed: 0}
+  - {model: densenet121, setup: raw, seed: 0}
+  - {model: swin_tiny, setup: raw, seed: 0}
