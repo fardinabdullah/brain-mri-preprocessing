@@ -17,7 +17,7 @@ def in_colab() -> bool:
 
 
 def load_paths(env: str | None = None, paths_file: Path = PATHS_FILE) -> dict[str, Path]:
-    """Return the Drive folders for one environment ("colab" or "local").
+    """Return the Drive and work folders for one environment ("colab" or "local").
 
     If ``env`` is None, it is detected automatically.
     """
@@ -26,13 +26,15 @@ def load_paths(env: str | None = None, paths_file: Path = PATHS_FILE) -> dict[st
     with open(paths_file, encoding="utf-8") as f:
         config = yaml.safe_load(f)
     drive_root = Path(config[env]["drive_root"])
-    return {name: drive_root / sub for name, sub in config["subfolders"].items()} | {
-        "drive_root": drive_root
-    }
+    work_root = Path(config[env]["work_root"])
+    paths = {"drive_root": drive_root, "work_root": work_root}
+    paths |= {name: drive_root / sub for name, sub in config["subfolders"].items()}
+    paths |= {name: work_root / sub for name, sub in config["work_subfolders"].items()}
+    return paths
 
 
 def make_drive_folders(paths: dict[str, Path]) -> list[Path]:
-    """Create every project folder in Drive if it does not exist yet.
+    """Create every project folder (Drive and work disk) if it does not exist yet.
 
     Safe to run many times: existing folders and files are never touched.
     Returns the list of folders.

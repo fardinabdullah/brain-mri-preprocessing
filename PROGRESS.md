@@ -43,3 +43,33 @@ One short entry per phase: date, what was done, key results, open questions.
 **Open questions**
 - Replace the synthetic examples with real slices in Phase 2 (check the Figshare licence first;
   CC BY 4.0 would require attribution in the app).
+
+## Phase 2 — Dataset download and audit (2026-12-09) ✅
+**Done**
+- Downloaded Figshare v8 (Jun Cheng, CC BY 4.0): 4 zips + `cvind.mat` + README, 880 MB.
+  All MD5s match. Originals in Drive `dataset/raw/`; unzipped `.mat` files only on the
+  local work disk (`G:/brain_mri_data/raw_mat`, `/content/brain_mri_data` on Colab).
+- New modules: `figshare.py` (checksums, unzip, read `.mat` via h5py, index),
+  `duplicates.py` (MD5 + pHash, Hamming distances), `splits.py` (grouping, split, folds,
+  overlap check), `audit.py` (whole pipeline: `python -m brain_mri_preprocessing.audit`),
+  `plots.py` (figure style, PNG + PDF). `configs/split.yaml` holds the split settings.
+- Drive `dataset/splits/`: `split.csv`, `folds.csv`, `near_duplicates.csv`, `hashes.csv`.
+- `notebooks/01_data_audit.ipynb` (runs in ~20 s on the laptop) and `docs/data_audit.md`.
+- 36 tests pass (+1 that checks the real split when Drive is available).
+
+**Key results**
+- 3064 images, 233 patient IDs, 708 / 1426 / 930 (meningioma / glioma / pituitary) — matches README.
+- **18 ID families** (e.g. `MR040240`, `MR040240B`, ...) are very likely the same person:
+  grouped by base ID → **209 patient groups**. The authors' `cvind.mat` folds split 16 of
+  these 18 families across folds (possible leakage in papers that use them).
+- No exact duplicates; no cross-patient near-duplicates (closest cross-patient pairs are
+  different people in the same view; max pixel correlation 0.91 vs 0.97 within patients).
+- Split (seed 42, patient-level, stratified): train 2115 (69.0 %), val 451 (14.7 %),
+  test 498 (16.3 %); class mix similar in all three.
+- Intensities: int16, max 238–12 728 → per-image scaling needed. 15 images are 256 × 256.
+- Mixed axial / sagittal / coronal views (possible confounder; noted for the paper).
+
+**Open questions**
+- Phase 3: per-image min-max or percentile scaling (e.g. 0.5–99.5 %)?
+- Demo examples are still synthetic phantoms; real slices (with CC BY attribution) can
+  replace them when we touch the app again.

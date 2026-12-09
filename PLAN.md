@@ -34,19 +34,19 @@ Goal: the website works from day one; later we only swap in the real model.
 - [x] Tag `v0.1`.
 
 ## Phase 2 — Dataset download and audit (laptop)
-- [ ] Explain the Figshare dataset (Jun Cheng et al.): T1-weighted
+- [x] Explain the Figshare dataset (Jun Cheng et al.): T1-weighted
       contrast-enhanced slices, 3 classes (meningioma, glioma, pituitary),
       patient IDs included. Check the current download link and licence.
-- [ ] Load the .mat files (they may need h5py); check labels, image sizes,
+- [x] Load the .mat files (they may need h5py); check labels, image sizes,
       intensity ranges and patient IDs.
-- [ ] Check exact and near-duplicate images (perceptual hashing).
-- [ ] Patient-level stratified split (StratifiedGroupKFold or similar) saved
+- [x] Check exact and near-duplicate images (perceptual hashing).
+- [x] Patient-level stratified split (StratifiedGroupKFold or similar) saved
       to `dataset/splits/split.csv`, plus 5 folds in `folds.csv`.
       Add a test proving no patient overlap.
-- [ ] `notebooks/01_data_audit.ipynb` with class counts, patients per split,
+- [x] `notebooks/01_data_audit.ipynb` with class counts, patients per split,
       duplicates, and example images per class.
-- [ ] Summary report in `docs/data_audit.md`.
-- [ ] Put the original files in Drive `dataset/raw/` and the splits in `dataset/splits/`.
+- [x] Summary report in `docs/data_audit.md`.
+- [x] Put the original files in Drive `dataset/raw/` and the splits in `dataset/splits/`.
 
 ## Phase 3 — Filters, visualisation and cache (laptop or Colab)
 - [ ] `src/<package>/filters.py`: one consistent interface; every filter takes

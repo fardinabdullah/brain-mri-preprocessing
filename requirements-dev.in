@@ -6,3 +6,4 @@ pytest
 pre-commit
 nbstripout
 ipykernel
+nbclient

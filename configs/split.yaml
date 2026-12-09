@@ -1,0 +1,15 @@
+# Patient-level split settings (Phase 2). Changing these changes split.csv,
+# so do it only before any training run.
+seed: 42
+fractions:          # train / val / test (by images, approximately)
+  train: 0.70
+  val: 0.15
+  test: 0.15
+n_chunks: 20        # stratified chunks of 5 % each, dealt into the three splits
+n_folds: 5          # robustness check folds (folds.csv)
+
+# Patients whose images are identical (same pixels) or have identical
+# perceptual hashes (distance <= merge_max_distance) are merged into one group.
+merge_max_distance: 0
+# Near-duplicate pairs up to this distance are saved for inspection only.
+report_max_distance: 4

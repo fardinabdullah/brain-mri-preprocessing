@@ -43,18 +43,25 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
     # via jsonschema
 jupyter-client==8.10.0
-    # via ipykernel
+    # via
+    #   ipykernel
+    #   nbclient
 jupyter-core==5.9.1
     # via
     #   ipykernel
     #   jupyter-client
+    #   nbclient
     #   nbformat
 matplotlib-inline==0.2.2
     # via
     #   ipykernel
     #   ipython
+nbclient==0.11.0
+    # via -r requirements-dev.in
 nbformat==5.11.1
-    # via nbstripout
+    # via
+    #   nbclient
+    #   nbstripout
 nbstripout==0.9.2
     # via -r requirements-dev.in
 nest-asyncio2==1.7.4
@@ -122,6 +129,7 @@ traitlets==5.16.1
     #   jupyter-client
     #   jupyter-core
     #   matplotlib-inline
+    #   nbclient
     #   nbformat
 typing-extensions==4.16.0
     # via

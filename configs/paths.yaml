@@ -1,12 +1,17 @@
 # Where the project data lives. Code reads paths ONLY from this file.
 # The same notebook works on Colab and on the laptop: config.load_paths()
 # picks "colab" or "local" automatically.
+#
+# drive_root: Google Drive project folder (permanent storage, slow for many small files).
+# work_root:  fast local disk for unzipped data (temporary copy, never in Drive or Git).
 
 colab:
   drive_root: /content/drive/MyDrive/brain-mri
+  work_root: /content/brain_mri_data
 
 local:
   drive_root: "H:/My Drive/brain-mri"
+  work_root: "G:/brain_mri_data"
 
 # Folders inside drive_root (see CLAUDE.md).
 subfolders:
@@ -18,3 +23,7 @@ subfolders:
   tables: results/tables
   test_results: results/test
   figures: figures
+
+# Folders inside work_root.
+work_subfolders:
+  work_mat: raw_mat   # the 3064 unzipped .mat files
