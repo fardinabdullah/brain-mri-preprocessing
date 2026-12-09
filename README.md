@@ -1,6 +1,6 @@
 # Brain Tumour MRI Preprocessing Study
 
-[![CI](https://github.com/OWNER/brain-mri-preprocessing/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/brain-mri-preprocessing/actions/workflows/ci.yml)
+[![CI](https://github.com/fardinabdullah/brain-mri-preprocessing/actions/workflows/ci.yml/badge.svg)](https://github.com/fardinabdullah/brain-mri-preprocessing/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Which image preprocessing helps brain tumour MRI classification?**
