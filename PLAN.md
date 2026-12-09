@@ -20,18 +20,18 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
 
 ## Phase 1 — Demo website first, with a placeholder model (laptop)
 Goal: the website works from day one; later we only swap in the real model.
-- [ ] Explain what Gradio is and how a model "plugs into" a website.
-- [ ] Define ONE predictor interface in `src/<package>/predictor.py`:
+- [x] Explain what Gradio is and how a model "plugs into" a website.
+- [x] Define ONE predictor interface in `src/<package>/predictor.py`:
       input = MRI image → output = class probabilities + Grad-CAM heatmap.
       A `DummyPredictor` returns fixed fake results for now.
-- [ ] Gradio app in `app/app.py`:
+- [x] Gradio app in `app/app.py`:
       - Upload an MRI slice, or click an example image.
       - Show predicted class, a confidence bar chart, and the heatmap overlay.
       - Tabs: "Demo", "How it works", "Results" (filled in later), "About".
       - Disclaimer: research demo, not a medical device.
       - Clean, professional look (Gradio theme) that works on mobile.
-- [ ] Run it locally and show me how to open it in the browser.
-- [ ] Tag `v0.1`.
+- [x] Run it locally and show me how to open it in the browser.
+- [x] Tag `v0.1`.
 
 ## Phase 2 — Dataset download and audit (laptop)
 - [ ] Explain the Figshare dataset (Jun Cheng et al.): T1-weighted

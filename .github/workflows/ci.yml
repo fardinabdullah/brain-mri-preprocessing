@@ -19,8 +19,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          uv pip install -r requirements.txt -r requirements-dev.txt
+          # requirements-app.txt brings CPU-only torch and gradio (for the app tests).
+          uv pip install -r requirements-app.txt -r requirements.txt -r requirements-dev.txt --index-strategy unsafe-best-match
           uv pip install -e . --no-deps
 
       - name: Lint (ruff)

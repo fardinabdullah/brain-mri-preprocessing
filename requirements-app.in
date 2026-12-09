@@ -1,6 +1,7 @@
 # Demo website dependencies (Hugging Face Spaces, CPU only).
 # Re-create requirements-app.txt with:
-#   uv pip compile requirements-app.in -o requirements-app.txt --python-version 3.12 --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --emit-index-url
+#   uv pip compile requirements-app.in -c requirements.txt -o requirements-app.txt --python-version 3.12 --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --emit-index-url
+# (-c requirements.txt keeps shared packages at the same versions as training.)
 torch
 torchvision
 timm

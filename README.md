@@ -26,4 +26,13 @@ pre-commit install
 pytest
 ```
 
+## Run the demo website (laptop)
+
+```bash
+uv pip install -r requirements-app.txt --index-strategy unsafe-best-match
+python app/app.py
+```
+Then open http://127.0.0.1:7860 in your browser. The model is a placeholder
+for now (fixed fake results); the real model is plugged in at the end.
+
 **Research demo only. Not a medical device.**
