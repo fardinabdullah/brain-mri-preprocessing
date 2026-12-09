@@ -106,3 +106,40 @@ One short entry per phase: date, what was done, key results, open questions.
 
 **Open questions for Phase 4**
 - Models, input size, epochs, optimiser: to decide together (Colab limits).
+
+## Phase 4 — Training pipeline (2026-12-09) ✅
+**Decisions**
+- Models: ResNet50, DenseNet121, EfficientNet-B0, **Swin-Tiny** (real transformer, instead of
+  ConvNeXt-Tiny which is a CNN). ImageNet weights fixed in `configs/train.yaml`.
+- Free Colab (T4). Same settings for all: 224 crop from the 256 cache, batch 32, AdamW
+  (wd 0.05), lr 3e-4 (CNNs) / 1e-4 (Swin), 2 warm-up epochs + cosine, max 40 epochs, early stop
+  after 8 epochs without val-loss improvement, mixed precision. Augmentation: random crop,
+  h-flip, ±10° rotation. Plain cross-entropy (macro F1 reported because classes are unbalanced).
+
+**Done**
+- `data.py`: cached dataset; single filters copied to 3 channels, stacks give one channel per
+  filter; train/val transforms with ImageNet normalisation; test split locked
+  (`allow_test=True` only in Phase 9); `copy_cache_locally` copies train/val only.
+- `models.py`: 4 timm models; N-channel first layer initialised from the average of the RGB
+  weights × 3/N.
+- `evaluate.py`: loss, accuracy, macro F1, per-class P/R/F1, macro ROC-AUC, confusion matrix.
+- `train.py`: one run per (model, setup, seed); `last.pt` every epoch (atomic save, includes
+  optimiser/scheduler/scaler/RNG states) → automatic resume; `best.pt` by val loss; early
+  stopping; `config.yaml` (settings + git commit + versions + GPU), `history.csv`,
+  `val_metrics.json`, one row in `results/runs.csv`; finished runs are skipped.
+- `notebooks/03_train_colab.ipynb` (GPU check, RUNS list, cache copy, train, curves,
+  "PASTE THIS TO CLAUDE" block) + Colab badge in README. Setup cells warn when Colab needs a
+  restart after installing pinned packages.
+- Tests: data, models (all 4, 3 and 5 channels), metrics, schedule, and a simulated
+  disconnect that must resume at epoch 2. Bug found by tests: `best.pt` stored the model name
+  over the weights (fixed: keys `state_dict` / `model_name`).
+- Laptop smoke test (CPU, real cache): all 4 models run (~30 s/epoch on 50 images).
+  First version used the first 50 images = one class only (val acc 100 % / 0 %: a
+  warning sign); `--limit` now takes evenly spread images. EfficientNet-B0, 60 images,
+  2 epochs: val macro F1 0.54, ROC-AUC 0.75 (plausible).
+
+**Watch in Phase 5**
+- Drive storage: `last.pt` (weights + AdamW state, ~280 MB for ResNet50/Swin) is rewritten
+  every epoch. Overwritten/deleted Drive files may stay in Drive's version history or trash
+  and count against the 15 GB. Check Drive usage after the first runs; empty the trash if needed.
+- Expected time per run on a T4: ~5–15 min. Record real times to plan Colab sessions.

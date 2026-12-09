@@ -48,3 +48,4 @@ desktop.ini
 # --- Gradio ---
 .gradio/
 flagged/
+smoke_test_output/

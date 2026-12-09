@@ -75,18 +75,19 @@ Goal: the website works from day one; later we only swap in the real model.
       - Show me the size per setup and the total, to watch Drive space.
 
 ## Phase 4 — Training pipeline (laptop smoke test, then Colab)
-- [ ] `data.py` (dataset, augmentation, stacking), `models.py` (4 models,
+- [x] `data.py` (dataset, augmentation, stacking), `models.py` (4 models,
       ImageNet-pretrained, N-channel first-layer support), `train.py`, `evaluate.py`.
-- [ ] Models: ResNet50, DenseNet121, EfficientNet-B0, ConvNeXt-Tiny
+- [x] Models: ResNet50, DenseNet121, EfficientNet-B0, ConvNeXt-Tiny
       (or ViT-B/16 if it fits Colab memory). Ask me before choosing.
-- [ ] Same settings for all models: input size, augmentation, optimizer,
+      → Chosen: Swin-Tiny (a real transformer) instead of ConvNeXt-Tiny.
+- [x] Same settings for all models: input size, augmentation, optimizer,
       scheduler, early stopping on validation loss. Mixed precision on GPU.
-- [ ] Every epoch: save `last.pt`; resume automatically after a disconnect.
+- [x] Every epoch: save `last.pt`; resume automatically after a disconnect.
       Keep `best.pt`, delete `last.pt` when the run ends.
-- [ ] Each run writes its folder `models/<model>/<setup>/seed_<n>/` and one
+- [x] Each run writes its folder `models/<model>/<setup>/seed_<n>/` and one
       row in `results/runs.csv` (config, git commit, seed, metrics, time).
-- [ ] Smoke test on my laptop CPU with about 50 images and 1 epoch.
-- [ ] `notebooks/03_train_colab.ipynb`: setup cell, choose model/setup/seed,
+- [x] Smoke test on my laptop CPU with about 50 images and 1 epoch.
+- [x] `notebooks/03_train_colab.ipynb`: setup cell, choose model/setup/seed,
       copy data to `/content/`, train, show curves. Add the "Open in Colab"
       badge to the README. Teach me how to run it step by step.
 

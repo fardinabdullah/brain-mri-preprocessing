@@ -1,0 +1,28 @@
+# Training settings (Phase 4). The SAME for every model and setup, so results
+# are comparable. Only the learning rate differs for the transformer (Swin),
+# which is standard practice. Model selection uses validation loss only.
+
+image_size: 224            # random crop (train) / centre crop (val) from the 256 cache
+batch_size: 32
+epochs: 40                 # maximum
+patience: 8                # early stop after 8 epochs without val-loss improvement
+min_delta: 0.0             # an improvement must be larger than this
+optimizer: adamw
+weight_decay: 0.05
+lr:
+  default: 3.0e-4
+  swin_tiny: 1.0e-4
+warmup_epochs: 2           # linear warm-up, then cosine decay to 0
+label_smoothing: 0.0
+amp: true                  # mixed precision on GPU (ignored on CPU)
+num_workers: 2
+augmentation:
+  hflip_p: 0.5
+  rotation_degrees: 10
+
+# ImageNet-pretrained weights (timm names), fixed so every run is reproducible.
+models:
+  resnet50: resnet50.a1_in1k
+  densenet121: densenet121.tv_in1k
+  efficientnet_b0: efficientnet_b0.ra_in1k
+  swin_tiny: swin_tiny_patch4_window7_224.ms_in1k
