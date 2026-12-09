@@ -6,9 +6,7 @@ colab:
   drive_root: /content/drive/MyDrive/brain-mri
 
 local:
-  # TODO: set this after installing Google Drive for Desktop,
-  # e.g. "G:/My Drive/brain-mri" (use forward slashes).
-  drive_root: "CHANGE_ME/My Drive/brain-mri"
+  drive_root: "H:/My Drive/brain-mri"
 
 # Folders inside drive_root (see CLAUDE.md).
 subfolders:

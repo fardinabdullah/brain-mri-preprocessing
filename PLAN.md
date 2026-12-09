@@ -6,17 +6,17 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
 ---
 
 ## Phase 0 — Project and GitHub setup (laptop)
-- [ ] Suggest 2–3 professional repo names and let me choose.
-- [ ] Explain the folder structure from `CLAUDE.md`, then create it.
-- [ ] Virtual environment, `pyproject.toml`, pinned `requirements.txt`, and
+- [x] Suggest 2–3 professional repo names and let me choose.
+- [x] Explain the folder structure from `CLAUDE.md`, then create it.
+- [x] Virtual environment, `pyproject.toml`, pinned `requirements.txt`, and
       `requirements-app.txt` (CPU-only PyTorch for the website).
-- [ ] `.gitignore` (data, cache, checkpoints, .env), MIT `LICENSE`, empty `PROGRESS.md`.
-- [ ] pre-commit with ruff and nbstripout. A first tiny test so `pytest` runs.
-- [ ] GitHub Actions CI: ruff + pytest on every push.
-- [ ] Teach me the basic Git workflow. Create the public GitHub repo, first
+- [x] `.gitignore` (data, cache, checkpoints, .env), MIT `LICENSE`, empty `PROGRESS.md`.
+- [x] pre-commit with ruff and nbstripout. A first tiny test so `pytest` runs.
+- [x] GitHub Actions CI: ruff + pytest on every push.
+- [x] Teach me the basic Git workflow. Create the public GitHub repo, first
       commit and push. Create one GitHub Issue per phase of this plan.
-- [ ] `configs/paths.yaml` with the Colab path and my local Drive path.
-- [ ] Create the empty Google Drive folder structure (or tell me how).
+- [x] `configs/paths.yaml` with the Colab path and my local Drive path.
+- [x] Create the empty Google Drive folder structure (or tell me how).
 
 ## Phase 1 — Demo website first, with a placeholder model (laptop)
 Goal: the website works from day one; later we only swap in the real model.
