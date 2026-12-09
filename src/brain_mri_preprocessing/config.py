@@ -13,11 +13,13 @@ PATHS_FILE = REPO_ROOT / "configs" / "paths.yaml"
 
 
 def git_commit() -> str:
-    """Current git commit hash (with '-dirty' if there are uncommitted changes)."""
+    """Current git commit hash (+ "-dirty" if tracked files have uncommitted changes)."""
     try:
         run = {"cwd": REPO_ROOT, "capture_output": True, "text": True, "check": True}
         commit = subprocess.run(["git", "rev-parse", "HEAD"], **run).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], **run).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"], **run
+        ).stdout.strip()
         return commit + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"

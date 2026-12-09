@@ -49,24 +49,24 @@ Goal: the website works from day one; later we only swap in the real model.
 - [x] Put the original files in Drive `dataset/raw/` and the splits in `dataset/splits/`.
 
 ## Phase 3 — Filters, visualisation and cache (laptop or Colab)
-- [ ] `src/<package>/filters.py`: one consistent interface; every filter takes
+- [x] `src/<package>/filters.py`: one consistent interface; every filter takes
       a float image in [0, 1] and returns a float image in [0, 1].
-- [ ] Groups:
+- [x] Groups:
       - Brightness: gamma (0.5, 0.7, 1.5), log transform
       - Contrast: CLAHE (a few clip limits / tile sizes), global histogram equalisation
       - Edges: Sobel, Prewitt, Laplacian
       - Chains: a list of filters applied in order
       - Stacks: several filtered versions as separate channels
-- [ ] Log transform must be scaled correctly (work on [0, 1], or use
+- [x] Log transform must be scaled correctly (work on [0, 1], or use
       c = 255 / log(256) on 0–255). It must brighten dark areas, NOT turn the
       image black. Add a test for this.
-- [ ] Tests for every filter: output shape, range [0, 1], no NaNs.
-- [ ] `notebooks/02_filters_visualisation.ipynb`:
+- [x] Tests for every filter: output shape, range [0, 1], no NaNs.
+- [x] `notebooks/02_filters_visualisation.ipynb`:
       - A grid: the same few slices (one per class) under every filter.
       - Before/after side by side for each filter, with intensity histograms
         underneath, so I can SEE what each filter does.
       - Save figures to Drive `figures/` (PNG + PDF).
-- [ ] Cache, so Colab does not redo filtering every epoch:
+- [x] Cache, so Colab does not redo filtering every epoch:
       - Order: load raw → resize to 256×256 → apply filter → save uint8 .npy
         (one file per split) in `dataset/cache/<setup>/`.
       - Cache ONLY raw and single filters now. Chain caches come in Phase 7.

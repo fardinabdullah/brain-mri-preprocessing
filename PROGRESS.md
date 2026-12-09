@@ -73,3 +73,36 @@ One short entry per phase: date, what was done, key results, open questions.
 - Phase 3: per-image min-max or percentile scaling (e.g. 0.5–99.5 %)?
 - Demo examples are still synthetic phantoms; real slices (with CC BY attribution) can
   replace them when we touch the app again.
+
+## Phase 3 — Filters, visualisation and cache (2026-12-09) ✅
+**Done**
+- Decisions: per-image scaling min -> 0, **99.5th percentile -> 1** (top 0.5 % clipped), done on
+  the full slice, then resize to 256 × 256 (`configs/preprocess.yaml`).
+- `filters.py`: one interface (float [0, 1] -> float32 [0, 1], same shape). 13 single setups:
+  raw; gamma 0.5 / 0.7 / 1.5; log; global HE; CLAHE clip 2 & 4 × grid 8 & 16; Sobel, Prewitt,
+  Laplacian (edge maps scaled per image, 99.5th percentile -> 1). Chains
+  (`chain_a__b`) and stacks (`stack_a__b__c`, H × W × C) work from the same names.
+- Log transform fixed: out = log(1 + 255x) / log(256). Tests prove it brightens dark areas,
+  keeps 0 -> 0 and 1 -> 1, and never darkens (mean 0.18 -> 0.43 on a real slice).
+- `cache.py`: reads each slice once, writes all setups as uint8 `.npy` (memory-mapped, low RAM),
+  labels in CLASSES order (glioma 0, meningioma 1, pituitary 2), image ids, `meta.json`
+  (settings + git commit `351973b`). Built on the laptop in 105 s, copied to Drive.
+- Cache size: 13 × 200.9 MB = **2.61 GB**; Drive project folder 3.50 GB. Cached images equal
+  fresh filtering exactly (checked in notebook 02).
+- `notebooks/02_filters_visualisation.ipynb`: grid of all filters on one training slice per class,
+  before/after with histograms per group, a chain and a stack example. Figures in Drive
+  `figures/` (PNG + PDF); grid and brightness figure in `docs/figures/`.
+- 92 tests pass.
+
+**Observations (watch in later phases)**
+- Global HE turns the noisy black background grey/grainy.
+- log and gamma 0.5 reveal the faint edge of the scanner's image area (a possible shortcut
+  feature); check with Grad-CAM in Phase 10.
+- A slip I caught: one hand-picked example (#2020) was a test image; it was only used to eyeball
+  that filters work, no choice depended on it. The notebook now asserts its examples are from
+  train (glioma #2586, meningioma #12, pituitary #1587).
+- `git_commit()` now ignores untracked files (an untracked notebook had marked the caches
+  "-dirty"; code was verified identical to `351973b` and the meta files corrected).
+
+**Open questions for Phase 4**
+- Models, input size, epochs, optimiser: to decide together (Colab limits).
