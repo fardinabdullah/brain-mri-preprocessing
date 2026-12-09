@@ -1,0 +1,18 @@
+# Preprocessing settings (Phase 3). Changing these means rebuilding every cache.
+image_size: 256          # cache size; training crops 224 x 224 on the fly
+high_percentile: 99.5    # per-image scaling: min -> 0, this percentile -> 1
+# Single-filter setups to cache (names = recipes, see filters.py).
+setups:
+  - raw
+  - gamma_0.5
+  - gamma_0.7
+  - gamma_1.5
+  - log
+  - he
+  - clahe_2_8
+  - clahe_4_8
+  - clahe_2_16
+  - clahe_4_16
+  - sobel
+  - prewitt
+  - laplacian
