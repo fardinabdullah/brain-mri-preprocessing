@@ -1,0 +1,23 @@
+# Runs automatically before every `git commit` (after `pre-commit install`).
+# If a hook changes a file, the commit stops: look at the change, `git add`, commit again.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]   # stop accidental commits of data or weights
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6   # keep equal to ruff in requirements-dev.txt
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout   # remove notebook outputs before commit

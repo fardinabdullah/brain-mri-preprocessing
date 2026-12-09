@@ -1,0 +1,23 @@
+# Training and analysis dependencies (used on Colab and on the laptop).
+# Edit THIS file, then re-create requirements.txt with:
+#   uv pip compile requirements.in -o requirements.txt --python-version 3.12 --no-emit-package torch --no-emit-package torchvision
+# torch/torchvision are NOT pinned here: Colab already has a CUDA build installed,
+# and reinstalling it would take minutes. The exact torch version is logged in
+# every run's config.yaml instead.
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+opencv-python-headless
+h5py
+imagehash
+pillow
+matplotlib
+pyyaml
+tqdm
+timm
+grad-cam
+statsmodels
+torch
+torchvision

@@ -1,0 +1,50 @@
+# --- Data, caches and model weights: these live in Google Drive, NEVER in Git ---
+dataset/
+data/
+cache/
+models/
+results/
+*.npy
+*.npz
+*.mat
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.zip
+
+# --- Secrets ---
+.env
+.env.*
+*.key
+hf_token*
+kaggle.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+
+# --- Gradio ---
+.gradio/
+flagged/

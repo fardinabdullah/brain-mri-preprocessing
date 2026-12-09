@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brain-mri-preprocessing"
+version = "0.0.1"
+description = "Which image preprocessing helps brain tumour MRI classification? A patient-level comparison of filters, filter chains and multi-channel stacking across CNN and transformer models."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Fardin Abdullah" }]
+# Dependencies are pinned in requirements*.txt, not here, so installing the
+# package with `pip install -e . --no-deps` never changes Colab's torch.
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-include = ["*.ipynb"]
+extend-exclude = ["*.md"]   # do not reformat code examples in Markdown
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import sorting, B: common bugs,
+# UP: modern Python syntax, N: naming.
+select = ["E", "F", "I", "B", "UP", "N"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
