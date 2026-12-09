@@ -1,0 +1,4 @@
+# Store all text files with LF line endings (same on Windows, Colab and CI).
+* text=auto eol=lf
+*.png binary
+*.pdf binary

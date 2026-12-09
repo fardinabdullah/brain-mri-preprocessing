@@ -52,7 +52,7 @@ The README must credit the original group project and my teammates.
 - Code lives in GitHub. Data, weights and results live in Google Drive.
   Never put code in Drive, and never put data or weights in Git.
 - Google Drive for Desktop syncs the Drive project folder to my laptop at:
-  `<FILL IN LOCAL PATH, e.g. G:\My Drive\brain-mri>`
+  `H:\My Drive\brain-mri`
   Read results from there to analyse them and make figures.
 - All real training runs on Google Colab. You cannot run Colab yourself, so for
   each Colab run tell me exactly which notebook and cells to run, roughly how
