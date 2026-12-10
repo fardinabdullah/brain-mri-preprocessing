@@ -45,14 +45,40 @@ def build_transform(train: bool, image_size: int, n_channels: int, aug: dict) ->
     """Augmentation for training, plain centre crop for evaluation, then normalisation."""
     mean, std = channel_stats(n_channels)
     if train:
+        scale = aug.get("crop_scale")  # e.g. [0.7, 1.0]: random zoom; None = plain crop
+        crop = (
+            v2.RandomResizedCrop(image_size, scale=tuple(scale), ratio=(0.9, 1.1), antialias=True)
+            if scale
+            else v2.RandomCrop(image_size)
+        )
         steps = [
-            v2.RandomCrop(image_size),
+            crop,
             v2.RandomHorizontalFlip(p=aug.get("hflip_p", 0.5)),
             v2.RandomRotation(aug.get("rotation_degrees", 10)),
         ]
+        if aug.get("intensity", 0):
+            steps.append(RandomIntensity(aug["intensity"]))
     else:
         steps = [v2.CenterCrop(image_size)]
     return v2.Compose([*steps, v2.Normalize(mean, std)])
+
+
+class RandomIntensity(torch.nn.Module):
+    """Random brightness and contrast change by up to ``strength`` (works for any channels).
+
+    Example with strength 0.1: contrast x0.9..1.1 around the image mean, brightness +-0.1.
+    """
+
+    def __init__(self, strength: float) -> None:
+        super().__init__()
+        self.strength = strength
+
+    def forward(self, image: torch.Tensor) -> torch.Tensor:
+        s = self.strength
+        contrast = 1.0 + (torch.rand(1).item() * 2 - 1) * s
+        brightness = (torch.rand(1).item() * 2 - 1) * s
+        mean = image.mean()
+        return ((image - mean) * contrast + mean + brightness).clamp(0.0, 1.0)
 
 
 class CachedDataset(Dataset):

@@ -95,6 +95,13 @@ Goal: the website works from day one; later we only swap in the real model.
 - [x] Train all 4 models on raw images (seed 0). Validation metrics only.
 - [x] Tell me how long each took, so we can plan Colab time.
 
+## Phase 5b — Fix overfitting (Colab, added after Phase 5)
+- [ ] Ablation on ResNet50 + EfficientNet-B0 (raw, seed 0): change ONE setting at a time
+      (label smoothing, augmentation, dropout/stochastic depth, lower LR, batch 16,
+      shorter schedule), then all regularisers combined (`phase5b_overfitting`).
+- [ ] Choose the final settings by validation loss; put them in `configs/train.yaml`.
+- [ ] Re-run the 4 raw baselines with the final settings (they become the Phase 6 reference).
+
 ## Phase 6 — Single filters (Colab)
 - [ ] Test every filter with EfficientNet-B0 and ResNet50 only (saves time).
 - [ ] Compare how the two models rank the filters (rank correlation).

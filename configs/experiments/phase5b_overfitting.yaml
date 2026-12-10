@@ -1,0 +1,46 @@
+# Phase 5b — find what reduces overfitting (validation only, raw images, seed 0).
+# Method: an ablation. Each variant changes ONE thing compared with configs/train.yaml
+# ("base" = the Phase 5 runs), so a better validation loss can be traced to that change.
+# "combined" then puts the helpful regularisers together.
+# Models: the two Phase 6 screening models. Results go to results/tuning_runs.csv and
+# models/tuning/<variant>/..., never to the main results.
+description: Overfitting ablation on ResNet50 and EfficientNet-B0 (raw, seed 0).
+
+variants:
+  smooth:                      # targets over-confidence: the target is 0.93, not 1.00
+    label_smoothing: 0.1
+  augment:                     # more varied training images = harder to memorise
+    augmentation: {crop_scale: [0.7, 1.0], rotation_degrees: 15, intensity: 0.1}
+  dropout:                     # dropout before the head + stochastic depth in the body
+    drop_rate: 0.3
+    drop_path_rate: 0.1
+  lr_low:                      # smaller steps: slower, gentler fitting
+    lr: {default: 1.0e-4}
+  batch16:                     # smaller batches = noisier updates (a mild regulariser)
+    batch_size: 16
+  short:                       # cosine schedule really reaches a small LR before stopping
+    epochs: 15
+    patience: 5
+  combined:                    # the regularisers together, with a 20-epoch schedule
+    label_smoothing: 0.1
+    augmentation: {crop_scale: [0.7, 1.0], rotation_degrees: 15, intensity: 0.1}
+    drop_rate: 0.3
+    drop_path_rate: 0.1
+    epochs: 20
+    patience: 6
+
+runs:
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: smooth}
+  - {model: resnet50, setup: raw, seed: 0, variant: smooth}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: augment}
+  - {model: resnet50, setup: raw, seed: 0, variant: augment}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: dropout}
+  - {model: resnet50, setup: raw, seed: 0, variant: dropout}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: lr_low}
+  - {model: resnet50, setup: raw, seed: 0, variant: lr_low}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: batch16}
+  - {model: resnet50, setup: raw, seed: 0, variant: batch16}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: short}
+  - {model: resnet50, setup: raw, seed: 0, variant: short}
+  - {model: efficientnet_b0, setup: raw, seed: 0, variant: combined}
+  - {model: resnet50, setup: raw, seed: 0, variant: combined}

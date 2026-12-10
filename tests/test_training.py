@@ -186,3 +186,52 @@ def test_experiment_typos_are_caught(tmp_path: Path) -> None:
     (tmp_path / "bad.yaml").write_text("runs:\n  - {model: resnet5, setup: raw, seed: 0}\n")
     with pytest.raises(ValueError):
         train.load_experiment("bad", tmp_path)
+
+
+def test_phase5b_variants_are_valid() -> None:
+    specs = train.load_experiment("phase5b_overfitting")
+    variants = train.load_variants("phase5b_overfitting")
+    cfg = train.load_train_config()
+    assert len(specs) == 14 and {s.variant for s in specs} == set(variants)
+    for spec in specs:
+        run_cfg = train.run_settings(spec, cfg, variants)
+        assert run_cfg["models"] == cfg["models"]  # nested merge keeps the rest
+    lr = train.run_settings(specs[6], cfg, variants)["lr"]
+    assert lr == {"default": 1.0e-4, "swin_tiny": 1.0e-4}
+
+
+def test_merge_settings_does_not_change_base() -> None:
+    base = {"a": 1, "aug": {"x": 1, "y": 2}}
+    merged = train.merge_settings(base, {"aug": {"y": 3}})
+    assert merged == {"a": 1, "aug": {"x": 1, "y": 3}} and base["aug"]["y"] == 2
+
+
+def test_tuning_run_goes_to_its_own_folder_and_csv(tmp_path: Path) -> None:
+    spec = train.RunSpec("resnet50", "raw", 0, "smooth")
+    assert spec.folder(tmp_path) == tmp_path / "tuning" / "smooth" / "resnet50" / "raw" / "seed_0"
+    assert spec.results_csv(tmp_path).name == "tuning_runs.csv"
+    assert train.RunSpec("resnet50", "raw", 0).results_csv(tmp_path).name == "runs.csv"
+
+
+def test_regularised_training_runs(fake_cache: Path, tmp_path: Path) -> None:
+    cfg = train.merge_settings(
+        tiny_config(),
+        {
+            "label_smoothing": 0.1,
+            "drop_rate": 0.3,
+            "drop_path_rate": 0.1,
+            "augmentation": {"crop_scale": [0.7, 1.0], "intensity": 0.1},
+        },
+    )
+    spec = train.RunSpec("resnet50", "raw", 0, "combined")
+    train.train_run(
+        spec, cfg, fake_cache, tmp_path / "models", spec.results_csv(tmp_path),
+        device="cpu", epochs=1, workers=0, pretrained=False,
+    )  # fmt: skip
+    row = pd.read_csv(tmp_path / "tuning_runs.csv").iloc[0]
+    assert row["variant"] == "combined"
+
+
+def test_densenet_rejects_stochastic_depth() -> None:
+    with pytest.raises(ValueError):
+        models.create_model("densenet121", pretrained=False, drop_path_rate=0.1)

@@ -28,10 +28,21 @@ def create_model(
     num_classes: int = len(CLASSES),
     pretrained: bool = True,
     weights: str | None = None,
+    drop_rate: float = 0.0,
+    drop_path_rate: float = 0.0,
 ) -> nn.Module:
-    """Create one of the 4 models with a new classifier head and ``in_channels`` inputs."""
+    """Create one of the 4 models with a new classifier head and ``in_channels`` inputs.
+
+    ``drop_rate``: dropout before the classifier. ``drop_path_rate``: stochastic depth
+    (randomly skips residual blocks while training; not available for DenseNet).
+    """
     timm_name = weights or MODELS[name]
-    model = timm.create_model(timm_name, pretrained=pretrained, num_classes=num_classes)
+    extra = {"drop_rate": drop_rate} if drop_rate else {}
+    if drop_path_rate:
+        if name == "densenet121":
+            raise ValueError("DenseNet121 has no drop_path_rate (stochastic depth)")
+        extra["drop_path_rate"] = drop_path_rate
+    model = timm.create_model(timm_name, pretrained=pretrained, num_classes=num_classes, **extra)
     if in_channels != 3:
         set_input_channels(model, in_channels)
     return model

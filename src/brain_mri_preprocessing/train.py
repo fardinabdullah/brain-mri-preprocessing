@@ -55,10 +55,18 @@ class RunSpec:
     model: str
     setup: str
     seed: int
+    variant: str = ""  # tuning runs only (settings changed by an experiment's "variants")
 
     def folder(self, models_root: Path) -> Path:
-        """models/<model>/<setup>/seed_<n>."""
-        return Path(models_root) / self.model / self.setup / f"seed_{self.seed}"
+        """models/<model>/<setup>/seed_<n>, or models/tuning/<variant>/... for tuning runs."""
+        root = Path(models_root)
+        if self.variant:
+            root = root / "tuning" / self.variant
+        return root / self.model / self.setup / f"seed_{self.seed}"
+
+    def results_csv(self, results_dir: Path) -> Path:
+        """results/runs.csv for study runs, results/tuning_runs.csv for tuning runs."""
+        return Path(results_dir) / ("tuning_runs.csv" if self.variant else "runs.csv")
 
 
 def load_train_config(path: Path = TRAIN_CONFIG) -> dict:
@@ -70,16 +78,42 @@ def load_train_config(path: Path = TRAIN_CONFIG) -> dict:
 EXPERIMENTS_DIR = REPO_ROOT / "configs" / "experiments"
 
 
+def merge_settings(base: dict, overrides: dict) -> dict:
+    """Copy of ``base`` with ``overrides`` applied (nested dicts are merged, not replaced)."""
+    merged = dict(base)
+    for key, value in overrides.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = merge_settings(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def load_variants(name: str, folder: Path = EXPERIMENTS_DIR) -> dict[str, dict]:
+    """The ``variants`` (name -> settings overrides) of an experiment; empty if none."""
+    with open(Path(folder) / f"{name}.yaml", encoding="utf-8") as f:
+        return yaml.safe_load(f).get("variants") or {}
+
+
+def run_settings(spec: RunSpec, cfg: dict, variants: dict[str, dict]) -> dict:
+    """Training settings for one run: train.yaml plus its variant's overrides."""
+    return merge_settings(cfg, variants[spec.variant]) if spec.variant else cfg
+
+
 def load_experiment(name: str, folder: Path = EXPERIMENTS_DIR) -> list[RunSpec]:
     """Read configs/experiments/<name>.yaml and return its runs (checked for typos)."""
     with open(Path(folder) / f"{name}.yaml", encoding="utf-8") as f:
         runs = yaml.safe_load(f)["runs"]
     known_models = load_train_config()["models"]
+    variants = load_variants(name, folder)
     specs = []
     for run in runs:
         if run["model"] not in known_models:
             raise ValueError(f"Unknown model {run['model']!r} in experiment {name!r}")
-        specs.append(RunSpec(run["model"], run["setup"], int(run["seed"])))
+        variant = run.get("variant", "")
+        if variant and variant not in variants:
+            raise ValueError(f"Unknown variant {variant!r} in experiment {name!r}")
+        specs.append(RunSpec(run["model"], run["setup"], int(run["seed"]), variant))
     if len(set(specs)) != len(specs):
         raise ValueError(f"Experiment {name!r} lists the same run twice")
     return specs
@@ -209,6 +243,8 @@ def append_run_row(results_csv: Path, row: dict) -> None:
             & (old["setup"] == row["setup"])
             & (old["seed"] == row["seed"])
         )
+        if "variant" in old.columns:
+            same &= old["variant"].fillna("").astype(str) == str(row.get("variant", ""))
         new = pd.concat([old[~same], new], ignore_index=True)
     new.to_csv(results_csv, index=False)
 
@@ -245,6 +281,7 @@ def train_run(
         "model": spec.model,
         "setup": spec.setup,
         "seed": spec.seed,
+        "variant": spec.variant,
         "weights": weights,
         "in_channels": num_channels(spec.setup),
         "classes": list(CLASSES),
@@ -257,7 +294,13 @@ def train_run(
     (out / "config.yaml").write_text(yaml.safe_dump(run_config, sort_keys=False))
 
     train_loader, val_loader = make_loaders(cache_root, spec.setup, cfg, spec.seed, limit, workers)
-    model = create_model(spec.model, num_channels(spec.setup), pretrained=pretrained).to(dev)
+    model = create_model(
+        spec.model,
+        num_channels(spec.setup),
+        pretrained=pretrained,
+        drop_rate=cfg.get("drop_rate", 0.0),
+        drop_path_rate=cfg.get("drop_path_rate", 0.0),
+    ).to(dev)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=cfg["weight_decay"])
     steps = len(train_loader)
     scheduler = torch.optim.lr_scheduler.LambdaLR(
@@ -286,7 +329,7 @@ def train_run(
         history = history[history["epoch"] < start_epoch]
 
     print(
-        f"{spec.model} | {spec.setup} | seed {spec.seed} | {dev} | "
+        f"{spec.model} | {spec.setup} | seed {spec.seed} | {spec.variant or 'main'} | {dev} | "
         f"{count_parameters(model) / 1e6:.1f}M params | "
         f"{len(train_loader.dataset)} train / {len(val_loader.dataset)} val images"
     )
@@ -365,6 +408,7 @@ def train_run(
             "model": spec.model,
             "setup": spec.setup,
             "seed": spec.seed,
+            "variant": spec.variant,
             "best_epoch": best_epoch,
             "epochs_run": int(history["epoch"].max()),
             "stopped_early": stopped_early,

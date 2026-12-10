@@ -66,3 +66,39 @@ def estimate_gpu_hours(runs: pd.DataFrame, plan: dict = REMAINING_RUNS) -> pd.Da
         "gpu_hours": table["gpu_hours"].sum(),
     }
     return pd.concat([table, pd.DataFrame([total_row])], ignore_index=True).round(2)
+
+
+def overfitting_summary(history: pd.DataFrame) -> dict:
+    """How much one run overfits, from its history.csv.
+
+    best_val_loss: lowest validation loss (what best.pt keeps).
+    gap_at_best: val loss - train loss at that epoch (big = memorising the training set).
+    val_loss_rise: last val loss - best val loss (how much it got worse while training on).
+    Note: train loss is measured WITH augmentation/dropout/label smoothing, so a variant
+    that adds those has a higher train loss by design; compare mainly best_val_loss.
+    """
+    best = history.loc[history["val_loss"].idxmin()]
+    return {
+        "best_epoch": int(best["epoch"]),
+        "best_val_loss": float(best["val_loss"]),
+        "val_accuracy": float(best["val_accuracy"]),
+        "val_macro_f1": float(best["val_macro_f1"]),
+        "gap_at_best": float(best["val_loss"] - best["train_loss"]),
+        "val_loss_rise": float(history["val_loss"].iloc[-1] - best["val_loss"]),
+        "epochs_run": int(history["epoch"].max()),
+    }
+
+
+def tuning_table(models_root: Path, model_names: list[str], setup: str = "raw") -> pd.DataFrame:
+    """One row per (variant, model) found under models/tuning/, best val loss first."""
+    rows = []
+    for folder in sorted((Path(models_root) / "tuning").glob("*")):
+        for model in model_names:
+            hist = folder / model / setup / "seed_0" / "history.csv"
+            if hist.exists():
+                summary = overfitting_summary(pd.read_csv(hist))
+                rows.append({"variant": folder.name, "model": model, **summary})
+    table = pd.DataFrame(rows)
+    if table.empty:
+        return table
+    return table.sort_values(["model", "best_val_loss"]).reset_index(drop=True).round(3)
