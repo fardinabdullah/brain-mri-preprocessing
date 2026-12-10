@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 import os
+import platform
 import random
 import time
 from dataclasses import dataclass
@@ -142,6 +143,9 @@ def environment_info() -> dict:
         "git_commit": git_commit(),
         "torch": str(torch.__version__),
         "timm": str(timm.__version__),
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "python": platform.python_version(),
         "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
     }
 

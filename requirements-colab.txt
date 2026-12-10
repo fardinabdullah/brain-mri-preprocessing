@@ -1,0 +1,8 @@
+# Google Colab only: Colab already has GPU PyTorch, NumPy, pandas, OpenCV, h5py,
+# scikit-learn, scikit-image, matplotlib and PyYAML. Replacing them would force a
+# restart and break other Colab tools, so we install ONLY what Colab lacks, pinned
+# to the same versions as requirements.txt. Every run logs the exact versions it
+# used (config.yaml -> environment).
+timm==1.0.32
+grad-cam==1.5.7
+imagehash==4.3.2
