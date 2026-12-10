@@ -92,8 +92,8 @@ Goal: the website works from day one; later we only swap in the real model.
       badge to the README. Teach me how to run it step by step.
 
 ## Phase 5 — Baselines (Colab)
-- [ ] Train all 4 models on raw images (seed 0). Validation metrics only.
-- [ ] Tell me how long each took, so we can plan Colab time.
+- [x] Train all 4 models on raw images (seed 0). Validation metrics only.
+- [x] Tell me how long each took, so we can plan Colab time.
 
 ## Phase 6 — Single filters (Colab)
 - [ ] Test every filter with EfficientNet-B0 and ResNet50 only (saves time).

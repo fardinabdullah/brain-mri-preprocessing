@@ -143,3 +143,43 @@ One short entry per phase: date, what was done, key results, open questions.
   every epoch. Overwritten/deleted Drive files may stay in Drive's version history or trash
   and count against the 15 GB. Check Drive usage after the first runs; empty the trash if needed.
 - Expected time per run on a T4: ~5–15 min. Record real times to plan Colab sessions.
+
+
+## 2026-12-11 — Phase 5: Baselines (Colab)
+
+**Done**
+- Ran `phase5_baselines` on a Colab T4 (commit 225c23f; torch 2.14.1+cu130, timm 1.0.32).
+- Fix on the way: the Colab setup cell installed the full pinned `requirements.txt`, which
+  replaced Colab's pandas/NumPy, so a restart was needed (otherwise `ModuleNotFoundError`).
+  Now Colab installs only `requirements-colab.txt` (timm, grad-cam, imagehash) and imports
+  the package from `src/`. No restart. Every run logs numpy/pandas/python versions too.
+
+**Results (validation, raw images, seed 0)**
+
+| model | val acc | macro F1 | ROC-AUC | val loss | best / run epochs | minutes |
+|---|---|---|---|---|---|---|
+| swin_tiny | 0.956 | 0.943 | 0.991 | 0.160 | 3 / 11 | 2.95 |
+| densenet121 | 0.953 | 0.942 | 0.990 | 0.142 | 5 / 13 | 3.54 |
+| resnet50 | 0.953 | 0.941 | 0.973 | 0.215 | 3 / 11 | 2.18 |
+| efficientnet_b0 | 0.949 | 0.935 | 0.970 | 0.604 | 20 / 28 | 5.51 |
+
+- `warning_flags`: none. Accuracy ~95 %, below the 98–99 % often reported with image-level
+  splits, which fits a leak-free patient-level split.
+- The 4 models are within 0.7 points of each other (≈ 3 val images out of 451): no real
+  difference yet with one seed.
+- Main error for every model: **meningioma → pituitary** (11–18 of 106 meningioma images).
+  Glioma recall 0.99–1.00, pituitary 0.94–1.00, meningioma 0.78–0.88.
+- Time: 11–16 s per epoch, 2–6 min per run (faster than the 5–15 min estimate).
+  Remaining Phases 6–9 ≈ 104 runs ≈ 6.4 GPU hours.
+- Drive: 4 × `best.pt` = 249 MB; project folder 3.5 GB. But Drive free space fell from
+  6.7 to 5.8 GB, more than the new files: deleted `last.pt` files are probably in Drive's
+  trash, which counts against the quota.
+
+**Open questions**
+- EfficientNet-B0's val loss (0.60) is high for 95 % accuracy: some confident mistakes
+  (train accuracy reached 1.00). Check per-image predictions before trusting its loss.
+- ResNet50/DenseNet/Swin are best at epoch 3–5, then overfit. Fine for now (best.pt is
+  kept), but a lower learning rate or stronger augmentation could help; decide before Phase 6.
+- Val has only 30 patient groups: the 18 meningioma → pituitary errors may come from 1–2
+  patients. Check per-patient errors in `04_results_analysis.ipynb`.
+- Empty Drive trash after each Colab session (the user does this).
