@@ -102,3 +102,57 @@ def tuning_table(models_root: Path, model_names: list[str], setup: str = "raw") 
     if table.empty:
         return table
     return table.sort_values(["model", "best_val_loss"]).reset_index(drop=True).round(3)
+
+
+# ---------------------------------------------------------------- Phase 6: single filters
+SCREEN_MODELS = ("efficientnet_b0", "resnet50")
+
+
+def filter_ranking(runs: pd.DataFrame, models: tuple[str, ...] = SCREEN_MODELS) -> pd.DataFrame:
+    """One row per setup: macro F1 and val loss per model, change vs raw, and mean rank.
+
+    Rule (fixed before seeing the results): rank setups by the mean macro F1 of the
+    screening models; ties are broken by the lower mean validation loss.
+    """
+    from brain_mri_preprocessing.filters import FILTER_GROUPS
+
+    group_of = {s: g for g, setups in FILTER_GROUPS.items() for s in setups}
+    df = runs[runs["model"].isin(models) & (runs["seed"] == 0)]
+    f1 = df.pivot_table(index="setup", columns="model", values="val_macro_f1")
+    loss = df.pivot_table(index="setup", columns="model", values="val_loss")
+    table = pd.DataFrame(index=f1.index)
+    table["group"] = [group_of.get(s, "other") for s in table.index]
+    for m in models:
+        table[f"f1_{m}"] = f1[m]
+        table[f"d_f1_{m}"] = f1[m] - f1.loc["raw", m]
+    table["mean_f1"] = f1[list(models)].mean(axis=1)
+    table["mean_val_loss"] = loss[list(models)].mean(axis=1)
+    table["d_mean_f1"] = table["mean_f1"] - table.loc["raw", "mean_f1"]
+    table["both_beat_raw"] = (f1[list(models)] > f1.loc["raw", list(models)]).all(axis=1)
+    table = table.sort_values(["mean_f1", "mean_val_loss"], ascending=[False, True])
+    table.insert(0, "rank", range(1, len(table) + 1))
+    return table.reset_index()
+
+
+def model_rank_correlation(
+    runs: pd.DataFrame, models: tuple[str, ...] = SCREEN_MODELS
+) -> tuple[float, float]:
+    """Spearman correlation (rho, p-value) of how two models rank the setups by macro F1.
+
+    High rho = both models agree which filters help, so the ranking is not model-specific.
+    """
+    from scipy.stats import spearmanr
+
+    df = runs[runs["model"].isin(models) & (runs["seed"] == 0)]
+    f1 = df.pivot_table(index="setup", columns="model", values="val_macro_f1").dropna()
+    rho, p = spearmanr(f1[models[0]], f1[models[1]])
+    return float(rho), float(p)
+
+
+def select_winners(ranking: pd.DataFrame, per_group: int = 2) -> dict[str, list[str]]:
+    """Top ``per_group`` setups of each filter group (brightness, contrast, edges)."""
+    winners = {}
+    for group in ("brightness", "contrast", "edges"):
+        rows = ranking[ranking["group"] == group]
+        winners[group] = rows.head(per_group)["setup"].tolist()
+    return winners
