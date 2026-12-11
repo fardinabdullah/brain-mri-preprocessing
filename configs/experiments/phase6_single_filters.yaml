@@ -1,0 +1,34 @@
+# Phase 6 — single filters. EfficientNet-B0 and ResNet50 only (saves time), seed 0.
+# First the 4 raw baselines again, now with the final settings from Phase 5b
+# (label smoothing 0.1), so every model has a fair "no filter" reference.
+# Then every filter with both screening models. Validation metrics only.
+description: Raw baselines (final settings) + 12 single filters x 2 models, seed 0.
+runs:
+  - {model: efficientnet_b0, setup: raw, seed: 0}
+  - {model: resnet50, setup: raw, seed: 0}
+  - {model: densenet121, setup: raw, seed: 0}
+  - {model: swin_tiny, setup: raw, seed: 0}
+  - {model: efficientnet_b0, setup: gamma_0.5, seed: 0}
+  - {model: resnet50, setup: gamma_0.5, seed: 0}
+  - {model: efficientnet_b0, setup: gamma_0.7, seed: 0}
+  - {model: resnet50, setup: gamma_0.7, seed: 0}
+  - {model: efficientnet_b0, setup: gamma_1.5, seed: 0}
+  - {model: resnet50, setup: gamma_1.5, seed: 0}
+  - {model: efficientnet_b0, setup: log, seed: 0}
+  - {model: resnet50, setup: log, seed: 0}
+  - {model: efficientnet_b0, setup: he, seed: 0}
+  - {model: resnet50, setup: he, seed: 0}
+  - {model: efficientnet_b0, setup: clahe_2_8, seed: 0}
+  - {model: resnet50, setup: clahe_2_8, seed: 0}
+  - {model: efficientnet_b0, setup: clahe_4_8, seed: 0}
+  - {model: resnet50, setup: clahe_4_8, seed: 0}
+  - {model: efficientnet_b0, setup: clahe_2_16, seed: 0}
+  - {model: resnet50, setup: clahe_2_16, seed: 0}
+  - {model: efficientnet_b0, setup: clahe_4_16, seed: 0}
+  - {model: resnet50, setup: clahe_4_16, seed: 0}
+  - {model: efficientnet_b0, setup: sobel, seed: 0}
+  - {model: resnet50, setup: sobel, seed: 0}
+  - {model: efficientnet_b0, setup: prewitt, seed: 0}
+  - {model: resnet50, setup: prewitt, seed: 0}
+  - {model: efficientnet_b0, setup: laplacian, seed: 0}
+  - {model: resnet50, setup: laplacian, seed: 0}

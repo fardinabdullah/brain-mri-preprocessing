@@ -13,7 +13,7 @@ lr:
   default: 3.0e-4
   swin_tiny: 1.0e-4
 warmup_epochs: 2           # linear warm-up, then cosine decay to 0
-label_smoothing: 0.0
+label_smoothing: 0.1        # chosen in Phase 5b (overfitting ablation): stops over-confidence
 amp: true                  # mixed precision on GPU (ignored on CPU)
 num_workers: 2
 augmentation:

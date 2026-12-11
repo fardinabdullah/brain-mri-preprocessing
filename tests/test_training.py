@@ -235,3 +235,15 @@ def test_regularised_training_runs(fake_cache: Path, tmp_path: Path) -> None:
 def test_densenet_rejects_stochastic_depth() -> None:
     with pytest.raises(ValueError):
         models.create_model("densenet121", pretrained=False, drop_path_rate=0.1)
+
+
+def test_phase6_experiment_covers_every_filter() -> None:
+    specs = train.load_experiment("phase6_single_filters")
+    single = [s for s in specs if s.setup != "raw"]
+    assert len(specs) == 28 and len(single) == 24
+    assert {s.model for s in single} == {"efficientnet_b0", "resnet50"}
+    assert len({s.setup for s in single}) == 12 and all(s.variant == "" for s in specs)
+
+
+def test_final_settings_use_label_smoothing() -> None:
+    assert train.load_train_config()["label_smoothing"] == 0.1

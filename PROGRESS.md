@@ -183,3 +183,42 @@ One short entry per phase: date, what was done, key results, open questions.
 - Val has only 30 patient groups: the 18 meningioma → pituitary errors may come from 1–2
   patients. Check per-patient errors in `04_results_analysis.ipynb`.
 - Empty Drive trash after each Colab session (the user does this).
+
+
+## 2026-12-11 — Phase 5b: Fixing overfitting (Colab)
+
+**Why**: Phase 5 curves showed overfitting: train loss → ~0 while val loss doubled after
+epoch 3–5 (ResNet50 0.21 → 0.42); EfficientNet-B0's val loss stayed ~0.6 at 95 % accuracy
+(mistakes made with ~100 % confidence). Accuracy itself barely moved: the models became
+over-confident rather than worse.
+
+**Method**: ablation, one change at a time vs the Phase 5 settings ("base"), ResNet50 +
+EfficientNet-B0, raw, seed 0 (`phase5b_overfitting`, 14 runs). Selection rule fixed before
+the runs: lowest val loss averaged over both models; differences < ~0.03 count as noise;
+ties → simpler setting. Phase 5 runs moved to `models/tuning/base/`; tuning rows are in
+`results/tuning_runs.csv`.
+
+| variant | val loss EffNet | val loss ResNet | mean | macro F1 (mean) |
+|---|---|---|---|---|
+| **smooth** (label smoothing 0.1) | 0.274 | 0.190 | **0.232** | 0.935 |
+| combined (smooth+augment+dropout, 20 ep) | 0.288 | 0.196 | 0.242 | 0.936 |
+| batch16 | 0.581 | 0.136 | 0.358 | 0.938 |
+| base (Phase 5) | 0.604 | 0.215 | 0.410 | 0.938 |
+| short (15 epochs) | 0.620 | 0.219 | 0.420 | 0.930 |
+| lr_low (1e-4) | 0.627 | 0.222 | 0.424 | 0.934 |
+| dropout 0.3 + drop-path 0.1 | 0.637 | 0.224 | 0.430 | 0.928 |
+| augment (zoom, 15°, intensity) | 0.687 | 0.286 | 0.487 | 0.928 |
+
+**Findings**
+- The cause was **over-confidence**; label smoothing is the only single change that fixed it
+  for both models. ResNet50's val-loss rise after the best epoch: 0.21 → 0.01 (stable curves).
+- `combined` is no better than smoothing alone → keep the simpler setting.
+- batch16 helped ResNet50 (0.136) but not EfficientNet, and its ResNet curve was unstable
+  (val loss rose 0.29 after the best epoch): not chosen.
+- Augmentation, dropout, lower LR and a shorter schedule did not help on their own.
+- **Honest caveat**: accuracy / macro F1 did not change (all within ~1 point = noise). Label
+  smoothing lowers log loss partly by design (it caps confidence). It makes the models
+  better calibrated and model selection by val loss more reliable, not more accurate.
+
+**Decision**: `label_smoothing: 0.1` in `configs/train.yaml`; everything else unchanged.
+The 4 raw baselines are re-run with it as the first runs of Phase 6.
