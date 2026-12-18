@@ -153,3 +153,40 @@ def copy_cache_locally(setup: str, drive_cache: Path, local_cache: Path, splits=
         if (src / "meta.json").exists():
             shutil.copy2(src / "meta.json", dst / "meta.json")
     return Path(local_cache)
+
+
+def prepare_local_cache(
+    setups: list[str], paths: dict, splits: tuple[str, ...] = ("train", "val")
+) -> Path:
+    """Build the filtered images for ``setups`` on the local disk, from the raw zips.
+
+    Used on Colab instead of storing every filtered copy on Drive (saves Drive space).
+    Only setups that are missing locally are built; the test split is never built here.
+    Same code and settings as the laptop cache, so the images are identical.
+    """
+    import pandas as pd
+
+    from brain_mri_preprocessing.cache import build_caches, load_preprocess_config
+    from brain_mri_preprocessing.figshare import extract_zips
+
+    local_cache = Path(paths["work_root"]) / "cache"
+    parts = dict.fromkeys(part for s in setups for part in cache_setups(s))
+    missing = [
+        p for p in parts if not all((local_cache / p / f"{sp}.npy").exists() for sp in splits)
+    ]
+    if missing:
+        cfg = load_preprocess_config()
+        split_df = pd.read_csv(paths["splits"] / "split.csv", dtype={"pid": str, "group": str})
+        needed = split_df[split_df["split"].isin(splits)]["file"]
+        if not all((Path(paths["work_mat"]) / f).exists() for f in needed):
+            extract_zips(paths["raw"], paths["work_mat"])
+        build_caches(
+            missing,
+            split_df,
+            paths["work_mat"],
+            local_cache,
+            cfg["image_size"],
+            cfg["high_percentile"],
+            splits=splits,
+        )
+    return local_cache

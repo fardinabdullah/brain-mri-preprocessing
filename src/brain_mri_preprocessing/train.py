@@ -6,6 +6,12 @@ Run folder models/<model>/<setup>/seed_<n>/:
     best.pt           weights of the epoch with the lowest validation loss
     last.pt           everything needed to resume (deleted when the run finishes)
     val_metrics.json  final validation metrics of best.pt
+
+With ``checkpoint_root`` (used on Colab), last.pt and best.pt are written to a local
+folder while training and best.pt is copied to the run folder ONCE at the end. Drive
+keeps every replaced or deleted file in its trash, so rewriting big checkpoints on
+Drive every epoch filled the 15 GB. Trade-off: after a full Colab disconnect the local
+disk is gone, so the unfinished run restarts (finished runs are still skipped).
 One row per finished run is added to results/runs.csv.
 
 Example (laptop smoke test):
@@ -21,6 +27,7 @@ import math
 import os
 import platform
 import random
+import shutil
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -261,13 +268,16 @@ def train_run(
     epochs: int | None = None,
     workers: int | None = None,
     pretrained: bool = True,
+    checkpoint_root: Path | None = None,
 ) -> dict:
     """Train (or resume, or skip if finished) one run and return its validation metrics."""
     out = spec.folder(models_root)
+    ckpt_dir = spec.folder(checkpoint_root) if checkpoint_root else out
     if (out / "val_metrics.json").exists():
         print(f"Already finished: {out}")
         return json.loads((out / "val_metrics.json").read_text())
     out.mkdir(parents=True, exist_ok=True)
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     amp = bool(cfg["amp"]) and dev.type == "cuda"
@@ -311,7 +321,8 @@ def train_run(
     criterion = nn.CrossEntropyLoss(label_smoothing=cfg["label_smoothing"])
 
     start_epoch, best_loss, bad_epochs, elapsed, best_epoch = 1, math.inf, 0, 0.0, 0
-    last_path, best_path, history_path = out / "last.pt", out / "best.pt", out / "history.csv"
+    last_path, best_path = ckpt_dir / "last.pt", ckpt_dir / "best.pt"
+    history_path = out / "history.csv"
     if last_path.exists():
         ckpt = torch.load(last_path, map_location=dev, weights_only=False)
         model.load_state_dict(ckpt["model"])
@@ -422,6 +433,9 @@ def train_run(
             "run_dir": str(out),
         },
     )
+    if ckpt_dir != out:
+        shutil.copy2(best_path, out / "best.pt")  # one write to Drive per run
+        shutil.rmtree(ckpt_dir, ignore_errors=True)
     last_path.unlink(missing_ok=True)
     print(
         f"Finished: best epoch {best_epoch} | val acc {metrics['accuracy']:.3f} "

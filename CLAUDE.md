@@ -82,9 +82,12 @@ The README must credit the original group project and my teammates.
   Drive `figures/` and copied into `docs/figures/` for the README.
 - The repo is public (it is a portfolio project), so Colab can clone it without
   a token. Never put tokens or keys in notebooks.
-- On Colab, copy the data needed for a run from Drive to the fast local disk
-  `/content/` first. Reading thousands of small files from Drive is very slow.
-- Training must resume after a Colab disconnect (save `last.pt` every epoch).
+- On Colab, build the filtered train/val images on the fast local disk `/content/`
+  from the raw zips (`prepare_local_cache`). Filtered images are NOT stored on Drive.
+- Checkpoints (`last.pt`, `best.pt`) are written to Colab's local disk while training;
+  `best.pt` is copied to Drive once when a run finishes. Drive keeps replaced/deleted
+  files in its trash, so rewriting big files on Drive fills the 15 GB (Dec 2026).
+  After a Colab disconnect, finished runs are skipped and the unfinished run restarts.
 
 ## Google Drive folder structure
 ```
@@ -94,20 +97,17 @@ MyDrive/brain-mri/
 │   ├── splits/
 │   │   ├── split.csv        patient-level train/val/test for every image
 │   │   └── folds.csv        5 patient-level folds (robustness check)
-│   └── cache/               preprocessed uint8 .npy arrays, one folder per setup
-│       ├── raw/             train.npy, val.npy, test.npy (+ labels)
-│       ├── sobel/
-│       ├── gamma_0.7/
-│       └── chain_gamma_0.7__clahe/      (chains only, made in Phase 7)
+│   (no cache/ on Drive: filtered images are rebuilt on Colab / kept on the laptop
+│    in G:/brain_mri_data/cache, to save Drive space)
 ├── models/
 │   └── <model>/<setup>/seed_<n>/        e.g. resnet50/sobel/seed_0/
 │       ├── config.yaml      exact settings + git commit hash
-│       ├── best.pt          best weights (by validation loss)
-│       ├── last.pt          for resuming; deleted when the run finishes
+│       ├── best.pt          best weights (by validation loss), written once
 │       ├── history.csv      loss/accuracy per epoch
 │       └── val_metrics.json
 ├── results/
 │   ├── runs.csv             one row per run: model, setup, seed, metrics, time
+│   ├── tuning_runs.csv      Phase 5b tuning runs (their weights live on the laptop)
 │   ├── tables/              summary tables (CSV and LaTeX)
 │   └── test/                final test results only (Phase 9)
 └── figures/                 all figures (PNG + PDF)
@@ -117,6 +117,7 @@ MyDrive/brain-mri/
 - Setup names are short, safe folder names: single filters (`sobel`,
   `gamma_0.7`), chains (`chain_a__b`), stacks (`stack_a__b__c`).
   Stacks have no cache of their own; they load the single-filter caches.
+- Never empty the Drive trash or delete user files outside `brain-mri/`; the user does that.
 - Drive space is limited (15 GB free). Keep only `best.pt` after a run, and
   warn me if the project folder grows past about 10 GB.
 

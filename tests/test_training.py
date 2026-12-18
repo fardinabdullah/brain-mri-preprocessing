@@ -247,3 +247,52 @@ def test_phase6_experiment_covers_every_filter() -> None:
 
 def test_final_settings_use_label_smoothing() -> None:
     assert train.load_train_config()["label_smoothing"] == 0.1
+
+
+def test_checkpoints_stay_local_and_best_is_copied_once(fake_cache: Path, tmp_path: Path) -> None:
+    spec = train.RunSpec("efficientnet_b0", "raw", 0)
+    drive_models, local = tmp_path / "drive" / "models", tmp_path / "local_ckpt"
+    seen_in_drive = []
+    original = train._atomic_save
+
+    def record(obj, path):
+        seen_in_drive.append(Path(path).is_relative_to(drive_models))
+        return original(obj, path)
+
+    train._atomic_save = record
+    try:
+        train.train_run(
+            spec, tiny_config(), fake_cache, drive_models, tmp_path / "drive" / "runs.csv",
+            device="cpu", epochs=2, workers=0, pretrained=False, checkpoint_root=local,
+        )  # fmt: skip
+    finally:
+        train._atomic_save = original
+    run = spec.folder(drive_models)
+    assert seen_in_drive and not any(seen_in_drive)  # no checkpoint written to "Drive"
+    assert (run / "best.pt").exists() and not (run / "last.pt").exists()
+    assert not spec.folder(local).exists()  # local checkpoints cleaned up
+    assert torch.load(run / "best.pt", weights_only=False)["model_name"] == spec.model
+
+
+def test_prepare_local_cache_builds_only_train_and_val(tmp_path: Path) -> None:
+    from test_figshare_and_duplicates import write_fake_mat
+
+    mat_dir = tmp_path / "mat"
+    mat_dir.mkdir()
+    rows = []
+    for i, split in enumerate(["train", "train", "train", "val", "val", "test"], start=1):
+        image = np.random.default_rng(i).integers(0, 1000, (64, 64)).astype(np.int16)
+        write_fake_mat(mat_dir / f"{i}.mat", image, label=i % 3 + 1, pid=f"P{i}")
+        rows.append({"image_id": i, "file": f"{i}.mat", "split": split,
+                     "class_name": ["meningioma", "glioma", "pituitary"][i % 3]})  # fmt: skip
+    splits_dir = tmp_path / "splits"
+    splits_dir.mkdir()
+    pd.DataFrame(rows).to_csv(splits_dir / "split.csv", index=False)
+    paths = {"work_root": tmp_path / "work", "raw": tmp_path / "no_zips",
+             "work_mat": mat_dir, "splits": splits_dir}  # fmt: skip
+    (tmp_path / "no_zips").mkdir()
+    cache = data.prepare_local_cache(["raw", "stack_gamma_0.7__sobel"], paths)
+    for part in ("raw", "gamma_0.7", "sobel"):
+        assert (cache / part / "train.npy").exists() and (cache / part / "val.npy").exists()
+        assert not (cache / part / "test.npy").exists()
+    assert np.load(cache / "raw" / "train.npy").shape[0] == 3

@@ -51,13 +51,15 @@ def build_caches(
     cache_root: Path,
     image_size: int = 256,
     high_percentile: float = 99.5,
+    splits: tuple[str, ...] = SPLITS,
 ) -> None:
     """Write every setup's cache. Each raw image is read ONCE and all filters are applied.
 
     Images are written straight to disk (memory-mapped), so little RAM is needed.
+    ``splits``: which splits to build (Colab builds only train and val).
     """
     filters = {s: get_filter(s) for s in setups}
-    for split in SPLITS:
+    for split in splits:
         rows = split_df[split_df["split"] == split].sort_values("image_id")
         n = len(rows)
         arrays = {}
