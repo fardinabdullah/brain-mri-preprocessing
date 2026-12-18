@@ -88,6 +88,10 @@ The README must credit the original group project and my teammates.
   `best.pt` is copied to Drive once when a run finishes. Drive keeps replaced/deleted
   files in its trash, so rewriting big files on Drive fills the 15 GB (Dec 2026).
   After a Colab disconnect, finished runs are skipped and the unfinished run restarts.
+- Model weights do NOT stay on Drive: after each Colab session run
+  `python -m brain_mri_preprocessing.offload` on the laptop. It moves every finished
+  `best.pt` to `G:/brain_mri_data/models/` (hash-checked) and leaves a small note on
+  Drive. Then the user empties the Drive trash.
 
 ## Google Drive folder structure
 ```
@@ -102,7 +106,7 @@ MyDrive/brain-mri/
 ├── models/
 │   └── <model>/<setup>/seed_<n>/        e.g. resnet50/sobel/seed_0/
 │       ├── config.yaml      exact settings + git commit hash
-│       ├── best.pt          best weights (by validation loss), written once
+│       ├── best.pt          best weights, written once; moved to the laptop by offload.py
 │       ├── history.csv      loss/accuracy per epoch
 │       └── val_metrics.json
 ├── results/
